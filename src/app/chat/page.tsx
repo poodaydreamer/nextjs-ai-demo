@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useChat, type UIMessage } from "@ai-sdk/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -47,8 +47,14 @@ export default function ChatPage() {
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [input, setInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { messages, sendMessage, status } = useChat();
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const copyToClipboard = async (text: string, messageId: string) => {
     await navigator.clipboard.writeText(text);
@@ -244,6 +250,8 @@ export default function ChatPage() {
                     )}
                   </motion.div>
                 ))}
+                {/* Invisible element to scroll to */}
+                <div ref={messagesEndRef} />
               </div>
             )}
           </AnimatePresence>
